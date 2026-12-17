@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#123a5c" />
+    <title>EduLabs Chemistry Bench</title>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><span class="logo">⚗</span> EduLabs <span class="sub">Chemistry Bench · v0.31</span></div>
+      <div class="mode" role="group" aria-label="Mode">
+        <button class="on" aria-pressed="true">Practice</button>
+        <button disabled title="Coming next: timed tests set by the teacher">Test (soon)</button>
+      </div>
+    </header>
+    <main class="app">
+      <header class="labbar" id="labbar">
+        <div class="lb-brand" title="EduLabs Chemistry Bench">
+          <span class="lb-logo" aria-hidden="true">⚗</span>
+          <span class="lb-name"><b>EduLabs</b><small>Chemistry Bench</small></span>
+        </div>
+        <div class="lb-workspace" id="lb-workspace" title="Current workspace">
+          <span class="lb-dot" aria-hidden="true"></span>
+          <span id="lb-workspace-text">Open Lab</span>
+        </div>
+        <nav class="lb-nav" aria-label="Laboratory">
+          <button id="lb-openlab" class="on" title="Open-ended practice: use any chemical and apparatus">Open Lab</button>
+          <button id="lb-practicals" title="WAEC guided practicals">Practicals</button>
+          <button id="lb-inventory" title="Search chemicals and equipment (I)">Inventory</button>
+          <button id="lb-walk" title="Walk around the laboratory">Walk</button>
+        </nav>
+        <div class="lb-right">
+          <div class="lb-cam" role="group" aria-label="Camera view">
+            <button data-cam="bench" class="on" title="Bench view">Bench</button>
+            <button data-cam="room" title="Room view">Room</button>
+            <button data-cam="glassware" title="Glassware close-up">Glass</button>
+            <button data-cam="overhead" title="Overhead view">Top</button>
+            <button data-cam="selected" title="Focus the selected object">Focus</button>
+          </div>
+          <button id="lb-full" class="lb-icon" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+          <button id="lb-help" class="lb-icon" title="Help and settings" aria-label="Help and settings">?</button>
+        </div>
+      </header>
+      <div class="contextbar" id="contextbar" hidden>
+        <span class="ctx-swatch" id="ctx-swatch"></span>
+        <div class="ctx-text"><b id="ctx-name"></b><small id="ctx-meta"></small></div>
+        <div class="ctx-actions" id="ctx-actions"></div>
+        <button class="ctx-x" id="ctx-x" aria-label="Clear selection">✕</button>
+      </div>
+      <section id="stage" aria-label="3D lab. Tap a bottle, then tap the beaker or conical flask. Tap the burette tap for a drop, or the burette tube to read it at eye level. Press Walk around to visit the stockroom and equipment store."></section>
+      <aside class="panel" id="panel" aria-label="Lab controls">
+        <div class="card-head"><h2 id="card-title"></h2><button id="card-x" class="card-x" aria-label="Close">✕</button></div>
+        <section data-card="help" data-title="Help and settings">
+          <h2>Help and settings</h2>
+          <p class="small"><b>Move around the bench.</b> Drag to orbit, scroll or pinch to zoom. Use the Bench, Room, Glass and Top buttons for a known view, or Focus to close in on the selected bottle.</p>
+          <p class="small"><b>Use equipment.</b> Click a bottle to select it, then click the beaker or flask to pour. Pick up a pipette or cylinder, fill it, then click a vessel. Hold the burette tap to run it; click the tube to read it at eye level.</p>
+          <p class="small"><b>Walk.</b> Choose Walk, drag to look, and use WASD or the arrow keys. Tap the floor to walk there; click a bottle or apparatus to inspect or collect it.</p>
+          <p class="small"><b>Keyboard.</b> Tab opens the backpack, I opens Inventory, F focuses the selected object, [ and ] turn it, Esc closes a card.</p>
+          <div class="settings-row"><label><input type="checkbox" id="set-hints" checked /> Show control hints</label></div>
+          <div class="settings-row"><label><input type="checkbox" id="set-motion" checked /> Animate cards and camera</label></div>
+          <div class="settings-row"><label>Where is your lab? <select id="set-place">
+            <option value="standard">Standard conditions (25 °C, 101.3 kPa)</option>
+            <option value="accra">Accra (about 60 m)</option>
+            <option value="kumasi">Kumasi (about 270 m)</option>
+            <option value="aburi">Aburi hills (about 450 m)</option>
+            <option value="nairobi">Nairobi (about 1800 m)</option>
+            <option value="addis">Addis Ababa (about 2360 m)</option>
+          </select></label></div>
+          <p class="muted small">Air pressure falls with height, so water boils below 100 °C in the hills. Tap the air conditioner on the wall to cool the room.</p>
+          <p class="muted small">This is a school simulation. Teacher values remain the reference.</p>
+        </section>
+        <section data-card="safety" data-title="Safety">
+          <h2>0 · Safety first</h2>
+          <div id="ppe" class="ppe" role="group" aria-label="Personal protective equipment">
+            <button class="chip" data-ppe="goggles" aria-pressed="false">🥽 Goggles</button>
+            <button class="chip" data-ppe="coat" aria-pressed="false">🥼 Lab coat</button>
+            <button class="chip" data-ppe="gloves" aria-pressed="false">🧤 Gloves</button>
+          </div>
+          <p id="ppe-status"></p>
+          <button id="burner" class="chip burner" aria-pressed="false" title="Light or turn off the Bunsen burner (you can also tap it in the lab)">🔥 Bunsen burner: off</button>
+          <p class="hint">Tap the eyewash, fire blanket, extinguisher, first aid kit, exit sign or fume cupboard in the lab to learn how to use them.</p>
+        </section>
+        <section data-card="practical" data-title="Practical">
+          <h2>Practical</h2>
+          <div class="mode-row" role="group" aria-label="Practise or take a test">
+            <button id="mode-practise" aria-pressed="true">Practise</button>
+            <button id="mode-test" aria-pressed="false">Test</button>
+          </div>
+          <select id="task" aria-label="Choose a guided practical"><option value="">Free practice</option></select>
+          <div id="task-body"></div>
+          <div id="test-box" class="test-box" hidden></div>
+          <div class="row"><button id="reset-experiment" class="link">↺ Reset experiment</button></div>
+        </section>
+        <section id="titration" data-card="titration" data-title="Titration">
+          <h2>HCl–NaOH titration <span class="zone">WASSCE practical</span></h2>
+          <div class="inst-row">
+            <label class="small">Assistant
+              <select id="tit-mode" aria-label="Assistant mode">
+                <option value="guided">Guided</option>
+                <option value="practice">Practice</option>
+                <option value="exam">Examination</option>
+              </select>
+            </label>
+            <button id="tit-measure" class="link">Open Measure card</button>
+          </div>
+          <p id="tit-progress" class="small"></p>
+          <p id="tit-title" class="aim"></p>
+          <p id="tit-aim" class="hint"></p>
+          <ol id="tit-steps" class="steps"></ol>
+          <p id="tit-hint" class="hint"></p>
+          <div id="tit-actions" class="row" role="group" aria-label="Titration actions"></div>
+          <dl id="tit-status" class="readings"></dl>
+          <div class="inst-row">
+            <label class="small">Average titre / cm³ <input id="tit-avg" inputmode="decimal" placeholder="25.00" /></label>
+            <label class="small">c(HCl) / mol dm⁻³ <input id="tit-hcl" inputmode="decimal" placeholder="0.1000" /></label>
+            <button id="tit-check">Check calculation</button>
+          </div>
+          <p id="tit-calc-msg" class="hint" aria-live="polite"></p>
+          <div class="row">
+            <button id="tit-finish" class="primary">Finish and assess</button>
+            <button id="tit-print" disabled>Print report</button>
+          </div>
+          <div id="tit-report"></div>
+        </section>
+        <section data-card="reagent" data-title="Reagents">
+          <h2>1 · Choose a reagent <span class="zone">wet zone</span></h2>
+          <div id="shelf" class="shelf"></div>
+          <div id="selected" class="selected"></div>
+          <button id="add" class="primary" disabled>Add to beaker</button>
+        </section>
+        <section id="instruments" data-card="instruments" data-title="Measuring">
+          <h2>Measuring instruments <span class="zone">Class B glassware</span></h2>
+          <p id="inst-need" class="hint need"><span id="inst-need-text"></span> <button id="inst-fetch" class="link">🧰 Go to the equipment store</button></p>
+          <div class="inst-row">
+            <select id="pip-size" aria-label="Pipette size"></select>
+            <button id="pip-go" title="Deliver the pipette's volume of the selected solution into the flask">Pipette into flask</button>
+          </div>
+          <div class="inst-row">
+            <select id="cyl-size" aria-label="Measuring cylinder size"></select>
+            <input id="cyl-vol" type="number" min="0" step="0.5" value="20" aria-label="Volume to measure, cm³" />
+            <button id="cyl-go">Measure &amp; pour</button>
+          </div>
+          <div class="burette">
+            <div id="bur-svg"></div>
+            <div class="bur-ctl">
+              <button id="bur-fill">Fill burette with selected solution</button>
+              <div class="row"><button id="bur-run">Open tap 1 s</button><button id="bur-drop">Add 1 drop</button></div>
+              <label class="bur-read">Burette reading / cm³ <input id="bur-read" inputmode="decimal" placeholder="0.00" autocomplete="off" /></label>
+              <div class="row"><button id="bur-init">Record initial</button><button id="bur-final">Record final</button></div>
+              <label class="hint"><input type="checkbox" id="bur-rough" /> This is the rough titration</label>
+              <p id="bur-hint" class="hint"></p>
+            </div>
+          </div>
+          <p id="bur-msg" class="hint" aria-live="polite"></p>
+          <table id="titr-table" class="titr"></table>
+          <p id="titr-sum" class="titr-sum"></p>
+          <div class="row"><button id="titr-clear">Clear results table</button></div>
+          <p class="hint">Burette ±0.10 cm³ (read to 0.05), pipette 25 cm³ ±0.06, cylinders ISO 4788 Class B, thermometer ±1 °C read to 0.5 °C, balance 0.01 g. Each item has its own small calibration error, like real glassware.</p>
+        </section>
+        <section id="heating-sec" data-card="heating" data-title="Heating">
+          <h2>Heating <span class="zone">hot plate · Bunsen · water bath</span></h2>
+          <p id="heat-need" class="hint need" hidden><span id="heat-need-text"></span> <button id="heat-fetch" class="link">🧰 Go to the equipment store</button></p>
+          <p class="hint">Where the <b id="heat-vessel">beaker</b> (your working vessel) stands:</p>
+          <div class="place-row" role="group" aria-label="Where the working vessel stands">
+            <button data-place="bench" aria-pressed="true">On the bench</button>
+            <button data-place="hotplate">On the hot plate</button>
+            <button data-place="tripod">On the tripod (Bunsen)</button>
+            <button data-place="bath">In the water bath</button>
+          </div>
+          <div class="inst-row">
+            <label class="small">Hot plate
+              <select id="hp-level"><option value="off">Off</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+            </label>
+            <label class="small">Water bath <input id="bath-set" type="number" min="30" max="95" step="1" value="65" aria-label="Water bath set temperature, °C" /> °C</label>
+          </div>
+          <p id="heat-status" class="hint" aria-live="polite"></p>
+        </section>
+        <section id="meters-sec" data-card="meters" data-title="Meters">
+          <h2>Meters <span class="zone">read the working vessel</span></h2>
+          <p id="meter-need" class="hint need"><span>Collect a pH meter, conductivity meter, colorimeter or stopwatch from the equipment store.</span> <button id="meter-fetch" class="link">🧰 Go to the equipment store</button></p>
+          <div class="meter" id="m-ph" hidden>
+            <div class="meter-head">pH meter <span id="ph-cal" class="badge warn">not calibrated</span></div>
+            <div class="digits" id="ph-val" aria-live="polite">---</div>
+            <button id="ph-calibrate">Calibrate with pH 7 and pH 4 buffers</button>
+          </div>
+          <div class="meter" id="m-cond" hidden>
+            <div class="meter-head">Conductivity meter</div>
+            <div class="digits" id="cond-val" aria-live="polite">---</div>
+            <p class="hint small" id="cond-note"></p>
+          </div>
+          <div class="meter" id="m-col" hidden>
+            <div class="meter-head">Colorimeter <select id="col-filter" aria-label="Colorimeter filter"></select> <span id="col-zero-badge" class="badge warn">not zeroed</span></div>
+            <div class="digits" id="col-val" aria-live="polite">---</div>
+            <button id="col-zero">Zero on a blank (distilled water)</button>
+            <p class="hint small" id="col-note"></p>
+          </div>
+          <div class="meter" id="m-sw" hidden>
+            <div class="meter-head">Stopwatch</div>
+            <div class="digits" id="sw-val">0:00.00</div>
+            <div class="row"><button id="sw-start">Start</button><button id="sw-lap">Lap</button><button id="sw-reset">Reset</button></div>
+            <ol class="laps small" id="sw-laps"></ol>
+          </div>
+        </section>
+        <section id="sep-sec" data-card="separation" data-title="Separation">
+          <h2>Separation <span class="zone">test tubes · filter · centrifuge · funnel · distil</span></h2>
+          <p id="sep-need" class="hint need"><span>Collect test tubes, a filter funnel, a centrifuge, a separating funnel or the distillation set from the equipment store.</span> <button id="sep-fetch" class="link">🧰 Go to the equipment store</button></p>
+          <div id="tube-box" hidden>
+            <div class="tube-row" id="tube-row" role="group" aria-label="Test tubes: tap to work in one"></div>
+            <div class="inst-row">
+              <label class="small">Pour <input id="tube-ml" type="number" min="0.5" max="20" step="0.5" value="2" aria-label="Volume to pour, cm³" /> cm³ of the working vessel into</label>
+              <select id="tube-pick" aria-label="Which test tube"></select>
+              <select id="tube-rate" aria-label="Pour speed">
+                <option value="3" selected>carefully</option>
+                <option value="8">steadily</option>
+                <option value="25">quickly</option>
+              </select>
+              <button id="tube-pour">Pour</button>
+            </div>
+          </div>
+          <div class="inst-row">
+            <label class="small">Collect into <select id="sep-into" aria-label="Receiving vessel"></select></label>
+          </div>
+          <div class="sep-actions">
+            <button id="sep-filter" data-need="filtration">Filter the working vessel</button>
+            <button id="sep-centrifuge" data-need="centrifuge">Centrifuge it</button>
+            <button id="sep-decant" data-need="centrifuge">Decant the clear liquid</button>
+            <button id="sep-drain" data-need="sepfunnel">Separating funnel: run off the lower layer</button>
+            <button id="sep-seal">Stopper the working vessel</button>
+            <div class="inst-row">
+              <button id="sep-distil" data-need="distillation">Distil until the still head reads</button>
+              <select id="sep-head" aria-label="Still-head temperature"><option value="60">60 °C</option><option value="72">72 °C</option><option value="80">80 °C</option><option value="100" selected>100 °C</option></select>
+            </div>
+          </div>
+          <p class="hint" id="sep-layers"></p>
+          <p class="hint" id="sep-residue" aria-live="polite"></p>
+        </section>
+        <section data-card="vessel" data-title="Readings">
+          <h2>2 · Readings</h2>
+          <dl class="readings">
+            <div><dt>Volume</dt><dd id="r-vol">0 mL</dd></div>
+            <div><dt>Thermometer</dt><dd id="r-temp">25.0 °C</dd></div>
+            <div><dt>pH meter</dt><dd id="r-ph">–</dd></div>
+            <div><dt>Colour</dt><dd id="r-col">empty</dd></div>
+            <div><dt>Gas given off</dt><dd id="r-gas">none</dd></div>
+            <div><dt>Pressure</dt><dd id="r-press">open to the air</dd></div>
+          </dl>
+        </section>
+        <section data-card="vessel" data-title="Gas tests">
+          <h2>3 · Test the gas</h2>
+          <div class="row">
+            <button id="splint">🔥 Burning splint</button>
+            <button id="limewater">🧪 Limewater</button>
+          </div>
+        </section>
+        <section class="grow" data-card="observations" data-title="Observations">
+          <h2>Observations</h2>
+          <ol id="obs" class="obs" aria-live="polite"></ol>
+        </section>
+        <section data-card="notebook" data-title="Notebook">
+          <h2>Lab notebook <span class="zone dry">write-up zone</span></h2>
+          <textarea id="nb" placeholder="Write what you see: colour changes, bubbles, temperature, your conclusion…" aria-label="Lab notebook"></textarea>
+          <div class="row" style="margin-top:6px"><button id="nb-add">＋ Add latest observation</button></div>
+        </section>
+        <section data-card="green" data-title="Green chemistry">
+          <h2>Green chemistry <span class="zone green">sustainability</span></h2>
+          <dl id="green" class="readings"></dl>
+          <p id="green-tip" class="hint"></p>
+        </section>
+        <section class="row" data-card="vessel" data-title="Bench">
+          <button id="undo" title="Undo last step (Ctrl+Z)">↶ Undo</button>
+          <button id="reset">Dispose &amp; new beaker</button>
+          <button id="export">Export session log</button>
+        </section>
+        <p class="note" data-card="safety">Level 1 simulation for school chemistry. Reactions are awaiting chemistry-teacher verification. A simulation is practice, not a replacement for real lab work.</p>
+      </aside>
+      <nav class="dock" id="dock" aria-label="Lab tools">
+        <button data-open="reagent" title="Reagents on your bench">🧪<span>Reagents</span></button>
+        <button data-open="instruments" title="Pipettes, cylinders and burette">📏<span>Measure</span></button>
+        <button data-open="titration" title="Guided HCl/NaOH titration with assistant, results and assessment">⚗️<span>Titrate</span></button>
+        <button data-open="heating" title="Hot plate, Bunsen burner and water bath">🔥<span>Heat</span></button>
+        <button data-open="meters" title="pH, conductivity, colorimeter and stopwatch">📟<span>Meters</span></button>
+        <button data-open="separation" title="Test tubes, filtration, centrifuge, funnel and distillation">⚗️<span>Separate</span></button>
+        <button data-open="vessel" title="Readings, gas tests, undo and dispose">🔬<span>Vessel</span></button>
+        <button data-open="observations" title="Everything you have seen">👁<span>Seen</span></button>
+        <button data-open="notebook" title="Lab notebook">📓<span>Notebook</span></button>
+        <button data-open="safety" title="Goggles, coat, gloves and the burner">🥽<span>Safety</span></button>
+        <button data-open="green" title="Green chemistry">♻️<span>Green</span></button>
+      </nav>
+      <button class="readout" id="readout" title="Open readings for the vessel you are working in"></button>
+      <div class="toast" id="toast" aria-live="polite" hidden></div>
+      <div class="keys" id="keys" aria-hidden="true"></div>
+      <div class="hand" id="hand" hidden role="status" aria-live="polite"><span id="hand-text"></span><button id="hand-x" class="hand-x" title="Put it down">✕</button></div>
+      <form class="readpop" id="readpop" hidden>
+        <div class="rp-head"><b id="readpop-what">Initial reading</b><button type="button" id="readpop-x" class="hand-x" title="Back to the bench">✕</button></div>
+        <p class="rp-hint" id="readpop-hint"></p>
+        <div class="rp-row"><input id="readpop-in" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.50" aria-label="Burette reading in cm³" /><span>cm³</span><button type="submit">Record</button></div>
+        <p class="rp-hint">Two decimal places, ending in 0 or 5.</p>
+      </form>
+      <button class="fs-btn" id="fs-btn" title="Full screen">⛶</button>
+      <button class="bag-btn" id="bag-btn" title="Backpack: your lab tools (Tab)">🎒</button>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

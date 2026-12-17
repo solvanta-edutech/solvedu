@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+app/.dart_tool/
+app/build/
+chemicals/build/
+chemicals/tools/__pycache__/
+
+# Built web lab, copied in by app/tool/sync_web.sh
+app/assets/web/
